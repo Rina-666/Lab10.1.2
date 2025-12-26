@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная 10 - Задание 2: Форма с jQuery</title>
+    <!-- Подключаем jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        input:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.1);
+        }
+        
+        input.error {
+            border-color: #ff4757;
+            background-color: #fff5f5;
+        }
+        
+        input.success {
+            border-color: #2ed573;
+            background-color: #f9fffc;
+        }
+        
+        .error-message {
+            color: #ff4757;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+           
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        
+        .result p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            background: #ff4757;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Форма регистрации</h1>
+        <p class="subtitle">Задание 2: Работа с событиями и формами в jQuery</p>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="nameInput">Имя пользователя *</label>
+                <input type="text" id="nameInput" placeholder="Введите ваше имя">
+                <div class="error-message" id="nameError">Поле "Имя" не может быть пустым</div>
+                <div class="char-count" id="nameCharCount">0/30 символов</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="passwordInput">Пароль *</label>
+                <input type="password" id="passwordInput" placeholder="Введите пароль">
+                <div class="error-message" id="passwordError">Пароль должен содержать не менее 6 символов</div>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="passwordStrength"></div>
+                </div>
+                <div class="char-count" id="passwordCharCount">0/20 символов</div>
+            </div>
+            
+            <button type="button" id="submitBtn" class="btn">Отправить форму</button>
+        </form>
+        
+        <div class="result" id="greetingResult">
+            <h3>Добро пожаловать!</h3>
+            <p id="greetingText"></p>
+            <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                Форма обработана без перезагрузки страницы с помощью jQuery
+            </p>
+        </div>
+        
+        <div class="instructions">
+            <h3>Задание 2: Требования</h3>
+            <ul>
+                <li><strong>Проверка при потере фокуса (blur):</strong> если поле "Имя" пустое, подсветить красной рамкой</li>
+                <li><strong>Обработка отправки:</strong> при нажатии "Отправить" вывести приветствие в отдельном блоке</li>
+                <li><strong>Без перезагрузки:</strong> вся обработка происходит на стороне клиента</li>
+                <li><strong>Дополнительно:</strong> проверка пароля, подсчет символов, индикатор сложности пароля</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Подключаем наш JavaScript файл -->
+    <script src="js/main.js"></script>
+</body>
+</html>
